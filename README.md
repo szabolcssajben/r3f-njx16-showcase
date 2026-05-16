@@ -1,36 +1,33 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# A REACT THREE FIBER SHOWCASE
 
-## Getting Started
+**Modern 3D creative tool demo built with Next.js + React Three Fiber**
 
-First, run the development server:
+A small but polished interactive 3D asset viewer/editor that demonstrates real-time controls and object manipulation.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## Features
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+- Drag & drop GLB upload + persistent local storage (IndexedDB)
+- **Fully interactive 3D scene** with orbit controls, zoom, and pan
+- **Real-time object editing** (color, scale, rotation, material)
+- **Multiple editable assets** (primitives + one low-poly GLB model)
+- **Beautiful lighting & environment** (HDRI + shadows)
+- **Clean, responsive UI** with Tailwind + dark theme
+- **TypeScript + modern Next.js 16 (App Router)**
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Tech Stack
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- **Next.js 16** (App Router)
+- **React Three Fiber** + **@react-three/drei**
+- **Three.js**
+- **TypeScript**
+- **Tailwind CSS v4**
 
-## Learn More
+## Details
 
-To learn more about Next.js, take a look at the following resources:
+An interactive 3D showcase application that serves as both a portfolio piece and a technical demonstration of modern web 3D capabilities. Users can upload GLB models via drag & drop, manipulate objects in real-time, and adjust materials and lighting — all within a responsive dark-themed interface.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Inspired by 360-degree virtual tour applications and Laravel + Three.js mapping work from 2016-2017.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Workflow
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Built using OpenCode with Z.AI GLM / Claude 4.6 as the AI-assisted development workflow.
