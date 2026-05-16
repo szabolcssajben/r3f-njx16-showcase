@@ -54,6 +54,7 @@ These are the ones that differ from common training data patterns:
 - Use shared components and utility functions to avoid code duplication. Leverage design systems and component libraries.
 - Use clear project structures, coding conventions, and documentation. Favour composition over inheritance and enforce linting and formatting standards.
 - Use Lower Camel Case (camelCase)
+- JSDoc Style comments for functions.
 
 <!-- BEGIN:nextjs-agent-rules -->
 
