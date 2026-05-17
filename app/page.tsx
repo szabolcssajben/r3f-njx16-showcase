@@ -1,10 +1,9 @@
 /**
  * Home page — the main application layout.
  *
- * Composes the header toolbar (model name, remove/upload buttons),
- * the ModelUploader drag & drop wrapper, and the Canvas3d scene.
- * Uses the useModelStore hook to manage model state with IndexedDB
- * persistence across sessions.
+ * Composes the header toolbar, ModelUploader, Canvas3d with editing features
+ * (selection, gizmos), TransformToolbar overlay, and PropertyInspector panel.
+ * Wires model lifecycle events to clear the scene store on upload/remove.
  */
 
 'use client'
@@ -14,11 +13,25 @@ import Canvas3d from '@/components/canvas3d'
 import ModelUploader, {
   type ModelUploaderHandle,
 } from '@/components/modelUploader'
+import TransformToolbar from '@/components/transformToolbar'
+import PropertyInspector from '@/components/propertyInspector'
 import { useModelStore } from '@/hooks/useModelStore'
+import { useSceneStore } from '@/store/useSceneStore'
 
 export default function Home() {
   const { currentModel, isLoading, upload, remove } = useModelStore()
+  const clearScene = useSceneStore((s) => s.clearScene)
   const uploaderRef = useRef<ModelUploaderHandle>(null)
+
+  const handleUpload = async (file: File) => {
+    clearScene()
+    await upload(file)
+  }
+
+  const handleRemove = async () => {
+    clearScene()
+    await remove()
+  }
 
   return (
     <div className="flex h-dvh flex-col">
@@ -34,7 +47,7 @@ export default function Home() {
           )}
           {currentModel && (
             <button
-              onClick={remove}
+              onClick={handleRemove}
               className="rounded-md px-2 py-1 text-xs text-zinc-400 transition-colors hover:bg-zinc-800 hover:text-zinc-200"
             >
               Remove
@@ -49,7 +62,7 @@ export default function Home() {
         </div>
       </header>
       <div className="relative min-h-0 flex-1">
-        <ModelUploader ref={uploaderRef} onFileSelected={upload}>
+        <ModelUploader ref={uploaderRef} onFileSelected={handleUpload}>
           {isLoading ? (
             <div className="flex h-full items-center justify-center bg-zinc-950">
               <p className="text-sm text-zinc-500">Loading...</p>
@@ -58,6 +71,16 @@ export default function Home() {
             <Canvas3d modelUrl={currentModel?.blobUrl} />
           )}
         </ModelUploader>
+        {currentModel && !isLoading && (
+          <>
+            <div className="pointer-events-none absolute bottom-4 left-1/2 -translate-x-1/2">
+              <div className="pointer-events-auto">
+                <TransformToolbar />
+              </div>
+            </div>
+            <PropertyInspector />
+          </>
+        )}
       </div>
     </div>
   )

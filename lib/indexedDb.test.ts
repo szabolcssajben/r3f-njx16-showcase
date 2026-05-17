@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
+import type { IDBPDatabase } from 'idb'
 import { openDB } from 'idb'
 import { saveModel, loadModel, deleteModel, listModels } from './indexedDb'
 
@@ -31,7 +32,7 @@ interface IDatabase {
 }
 
 beforeEach(() => {
-  vi.mocked(openDB).mockResolvedValue(mockDb)
+  vi.mocked(openDB).mockResolvedValue(mockDb as unknown as IDBPDatabase)
   mockPut.mockResolvedValue(undefined)
   mockGet.mockResolvedValue(undefined)
   mockDelete.mockResolvedValue(undefined)
