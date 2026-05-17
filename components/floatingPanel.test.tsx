@@ -60,6 +60,33 @@ describe('FloatingPanel', () => {
     expect(panel.style.top).toBe('100px')
   })
 
+  it('defaults to top-left when no anchor or defaultPosition', () => {
+    render(
+      <FloatingPanel title="Test" open={true} onClose={onClose}>
+        <p>Child</p>
+      </FloatingPanel>,
+    )
+    const panel = screen.getByText('Test').closest('div.fixed')! as HTMLElement
+    expect(panel.style.left).toBe('16px')
+    expect(panel.style.top).toBe('16px')
+  })
+
+  it('computes position from anchor on first open', () => {
+    render(
+      <FloatingPanel
+        title="Test"
+        open={true}
+        onClose={onClose}
+        anchor="bottom-left"
+      >
+        <p>Child</p>
+      </FloatingPanel>,
+    )
+    const panel = screen.getByText('Test').closest('div.fixed')! as HTMLElement
+    expect(parseInt(panel.style.left)).toBe(16)
+    expect(parseInt(panel.style.top)).toBeGreaterThan(0)
+  })
+
   it('repositions on pointer drag', () => {
     render(
       <FloatingPanel

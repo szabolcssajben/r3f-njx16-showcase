@@ -66,14 +66,24 @@ function Vec3Input({ label, value, onChange, step = 0.1 }: Vec3InputProps) {
 export default function PropertyInspector() {
   const selectedObjectId = useSceneStore((s) => s.selectedObjectId)
   const sceneObjects = useSceneStore((s) => s.sceneObjects)
-  const panelOpen = useSceneStore((s) => s.panelOpen)
+  const inspectorOpen = useSceneStore((s) => s.inspectorOpen)
   const updateTransform = useSceneStore((s) => s.updateTransform)
   const resetTransform = useSceneStore((s) => s.resetTransform)
-  const setPanelOpen = useSceneStore((s) => s.setPanelOpen)
+  const setInspectorOpen = useSceneStore((s) => s.setInspectorOpen)
 
   const selectedObject = useMemo(
     () => sceneObjects.find((o) => o.id === selectedObjectId),
     [sceneObjects, selectedObjectId],
+  )
+
+  const rotation = selectedObject?.transform.rotation
+  const displayRotation = useMemo(
+    (): [number, number, number] => [
+      radToDeg(rotation?.[0] ?? 0),
+      radToDeg(rotation?.[1] ?? 0),
+      radToDeg(rotation?.[2] ?? 0),
+    ],
+    [rotation],
   )
 
   const handlePositionChange = useCallback(
@@ -114,8 +124,9 @@ export default function PropertyInspector() {
     return (
       <FloatingPanel
         title="Properties"
-        open={panelOpen}
-        onClose={() => setPanelOpen(false)}
+        open={inspectorOpen}
+        onClose={() => setInspectorOpen(false)}
+        anchor="top-right"
       >
         <p className="py-2 text-center text-xs text-zinc-500">
           Select an object in the scene
@@ -124,17 +135,12 @@ export default function PropertyInspector() {
     )
   }
 
-  const displayRotation: [number, number, number] = [
-    radToDeg(selectedObject.transform.rotation[0]),
-    radToDeg(selectedObject.transform.rotation[1]),
-    radToDeg(selectedObject.transform.rotation[2]),
-  ]
-
   return (
     <FloatingPanel
       title={selectedObject.name}
-      open={panelOpen}
-      onClose={() => setPanelOpen(false)}
+      open={inspectorOpen}
+      onClose={() => setInspectorOpen(false)}
+      anchor="top-right"
     >
       <Vec3Input
         label="Position"

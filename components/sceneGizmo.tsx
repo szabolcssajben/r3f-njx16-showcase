@@ -1,8 +1,9 @@
 /**
- * Renders drei TransformControls on the currently selected mesh.
+ * Renders drei TransformControls on the currently selected object.
+ *
+ * Supports both GLB meshes (looked up by path in the scene graph)
+ * and primitives (looked up via the primitive object registry).
  * Syncs gizmo drag changes back to the scene store in real-time.
- * Disables orbit controls while dragging and signals the model renderer
- * to skip store-to-three sync to prevent feedback loops.
  */
 
 'use client'
@@ -11,9 +12,10 @@ import { useRef, useEffect, useMemo } from 'react'
 import { TransformControls } from '@react-three/drei'
 import { useSceneStore } from '@/store/useSceneStore'
 import { setGizmoDragging } from './modelRenderer'
+import { findObjectByPath } from './modelRenderer'
+import { getPrimitiveObject } from './primitiveObjectRegistry'
 import type { Object3D } from 'three'
 
-/** Extended type for TransformControls runtime API that three-stdlib types omit. */
 interface TransformControlsApi {
   object: Object3D
   getOrbitControls: () => { enabled: boolean } | undefined
@@ -28,26 +30,25 @@ interface SceneGizmoProps {
   rootObject: Object3D
 }
 
-function findObjectByPath(root: Object3D, path: string): Object3D | null {
-  const parts = path.split('/')
-  let current: Object3D | null = root
-  for (const part of parts) {
-    current = current.children.find((c) => c.name === part) ?? null
-    if (!current) return null
-  }
-  return current
-}
-
 export default function SceneGizmo({ rootObject }: SceneGizmoProps) {
   const selectedObjectId = useSceneStore((s) => s.selectedObjectId)
+  const sceneObjects = useSceneStore((s) => s.sceneObjects)
   const transformMode = useSceneStore((s) => s.transformMode)
   const updateTransform = useSceneStore((s) => s.updateTransform)
   const controlsRef = useRef<TransformControlsApi>(null)
 
+  const selectedObject = useMemo(
+    () => sceneObjects.find((o) => o.id === selectedObjectId),
+    [sceneObjects, selectedObjectId],
+  )
+
   const target = useMemo(() => {
-    if (!selectedObjectId) return null
-    return findObjectByPath(rootObject, selectedObjectId)
-  }, [selectedObjectId, rootObject])
+    if (!selectedObjectId || !selectedObject) return null
+    if (selectedObject.source === 'primitive') {
+      return getPrimitiveObject(selectedObjectId) ?? null
+    }
+    return findObjectByPath(rootObject, selectedObject.meshPath)
+  }, [selectedObjectId, selectedObject, rootObject])
 
   useEffect(() => {
     const controls = controlsRef.current

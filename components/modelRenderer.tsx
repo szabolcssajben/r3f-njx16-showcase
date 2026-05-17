@@ -5,6 +5,7 @@
  * in the scene store, and attaches click handlers for per-mesh selection.
  * Syncs transform changes from the store back to Three.js objects each frame,
  * unless a gizmo drag is in progress (to avoid feedback loops).
+ * Handles visibility for deleted GLB meshes.
  */
 
 'use client'
@@ -52,6 +53,8 @@ function findObjectByPath(root: Object3D, path: string): Object3D | null {
   return current
 }
 
+export { findObjectByPath }
+
 let gizmoDragging = false
 
 /** Called by SceneGizmo to signal drag state. */
@@ -71,6 +74,7 @@ export default function ModelRenderer({
   const { scene } = useGLTF(url)
   const groupRef = useRef<Object3D>(null)
   const registered = useRef(false)
+  const discoveredMeshPaths = useRef<Set<string>>(new Set())
 
   const setSceneObjects = useSceneStore((s) => s.setSceneObjects)
   const selectObject = useSceneStore((s) => s.selectObject)
@@ -86,6 +90,7 @@ export default function ModelRenderer({
     const meshes = collectMeshes(scene)
     const objects: SceneObject[] = meshes.map((mesh) => {
       const path = meshIdFromPath(scene, mesh)
+      discoveredMeshPaths.current.add(path)
       const t = {
         position: mesh.position.toArray() as [number, number, number],
         rotation: [mesh.rotation.x, mesh.rotation.y, mesh.rotation.z] as [
@@ -101,6 +106,7 @@ export default function ModelRenderer({
         meshPath: path,
         transform: { ...t },
         originalTransform: { ...t },
+        source: 'glb' as const,
       }
     })
 
@@ -114,9 +120,17 @@ export default function ModelRenderer({
 
   useFrame(() => {
     if (gizmoDragging) return
-    for (const obj of sceneObjects) {
-      const threeObj = findObjectByPath(scene, obj.meshPath)
+    const activeIds = new Set(sceneObjects.map((o) => o.id))
+    for (const meshPath of discoveredMeshPaths.current) {
+      const threeObj = findObjectByPath(scene, meshPath)
       if (!threeObj) continue
+      if (!activeIds.has(meshPath)) {
+        threeObj.visible = false
+        continue
+      }
+      threeObj.visible = true
+      const obj = sceneObjects.find((o) => o.id === meshPath)
+      if (!obj) continue
       const { position, rotation, scale } = obj.transform
       threeObj.position.set(position[0], position[1], position[2])
       threeObj.rotation.set(rotation[0], rotation[1], rotation[2])

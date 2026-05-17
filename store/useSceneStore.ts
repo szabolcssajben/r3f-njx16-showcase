@@ -1,8 +1,9 @@
 /**
  * Global Zustand store for scene editing state.
  *
- * Tracks discovered meshes from the loaded GLB, the currently selected
- * object, the active transform gizmo mode, and floating panel visibility.
+ * Tracks discovered meshes from the loaded GLB, spawned primitives,
+ * the currently selected object, the active transform gizmo mode,
+ * and floating panel visibility (independent per panel).
  */
 
 'use client'
@@ -10,18 +11,23 @@
 import { create } from 'zustand'
 import type { TransformMode, Transform3d, SceneObject } from '@/types/scene'
 
+let primitiveCounter = 0
+
 interface SceneState {
   sceneObjects: SceneObject[]
   selectedObjectId: string | null
   transformMode: TransformMode
-  panelOpen: boolean
+  assetPanelOpen: boolean
+  inspectorOpen: boolean
 
   setSceneObjects: (objects: SceneObject[]) => void
+  addSceneObject: (obj: Omit<SceneObject, 'id'>) => string
+  removeSceneObject: (id: string) => void
   selectObject: (id: string | null) => void
   updateTransform: (id: string, transform: Partial<Transform3d>) => void
   setTransformMode: (mode: TransformMode) => void
-  togglePanel: () => void
-  setPanelOpen: (open: boolean) => void
+  setAssetPanelOpen: (open: boolean) => void
+  setInspectorOpen: (open: boolean) => void
   resetTransform: (id: string) => void
   clearScene: () => void
 }
@@ -30,14 +36,29 @@ export const useSceneStore = create<SceneState>((set, get) => ({
   sceneObjects: [],
   selectedObjectId: null,
   transformMode: 'translate',
-  panelOpen: false,
+  assetPanelOpen: false,
+  inspectorOpen: false,
 
   setSceneObjects: (objects) => set({ sceneObjects: objects }),
+
+  addSceneObject: (obj) => {
+    const id = `primitive-${obj.primitiveType ?? 'object'}-${++primitiveCounter}`
+    const full: SceneObject = { ...obj, id }
+    set((state) => ({ sceneObjects: [...state.sceneObjects, full] }))
+    return id
+  },
+
+  removeSceneObject: (id) =>
+    set((state) => ({
+      sceneObjects: state.sceneObjects.filter((o) => o.id !== id),
+      selectedObjectId:
+        state.selectedObjectId === id ? null : state.selectedObjectId,
+    })),
 
   selectObject: (id) =>
     set({
       selectedObjectId: id,
-      panelOpen: id !== null ? true : get().panelOpen,
+      inspectorOpen: id !== null ? true : get().inspectorOpen,
     }),
 
   updateTransform: (id, partial) =>
@@ -54,9 +75,9 @@ export const useSceneStore = create<SceneState>((set, get) => ({
 
   setTransformMode: (mode) => set({ transformMode: mode }),
 
-  togglePanel: () => set((state) => ({ panelOpen: !state.panelOpen })),
+  setAssetPanelOpen: (open) => set({ assetPanelOpen: open }),
 
-  setPanelOpen: (open) => set({ panelOpen: open }),
+  setInspectorOpen: (open) => set({ inspectorOpen: open }),
 
   resetTransform: (id) => {
     const obj = get().sceneObjects.find((o) => o.id === id)
@@ -72,6 +93,7 @@ export const useSceneStore = create<SceneState>((set, get) => ({
     set({
       sceneObjects: [],
       selectedObjectId: null,
-      panelOpen: false,
+      assetPanelOpen: false,
+      inspectorOpen: false,
     }),
 }))

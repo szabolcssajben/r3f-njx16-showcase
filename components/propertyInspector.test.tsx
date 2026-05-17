@@ -24,20 +24,21 @@ const mockObject: SceneObject = {
     rotation: [0, 0, 0],
     scale: [1, 1, 1],
   },
+  source: 'glb',
 }
 
 beforeEach(() => {
   useSceneStore.setState({
     sceneObjects: [mockObject],
     selectedObjectId: null,
-    panelOpen: false,
+    inspectorOpen: false,
     transformMode: 'translate',
   })
 })
 
 describe('PropertyInspector', () => {
   it('renders "Select an object" when no object selected', () => {
-    useSceneStore.setState({ panelOpen: true })
+    useSceneStore.setState({ inspectorOpen: true })
     render(<PropertyInspector />)
     expect(
       screen.getByText('Select an object in the scene'),
@@ -45,13 +46,13 @@ describe('PropertyInspector', () => {
   })
 
   it('renders object name as panel title when selected', () => {
-    useSceneStore.setState({ selectedObjectId: 'mesh-1', panelOpen: true })
+    useSceneStore.setState({ selectedObjectId: 'mesh-1', inspectorOpen: true })
     render(<PropertyInspector />)
     expect(screen.getByText('Body')).toBeInTheDocument()
   })
 
   it('displays position values from the store', () => {
-    useSceneStore.setState({ selectedObjectId: 'mesh-1', panelOpen: true })
+    useSceneStore.setState({ selectedObjectId: 'mesh-1', inspectorOpen: true })
     render(<PropertyInspector />)
     const positionLabel = screen.getByText('Position')
     const group = positionLabel.closest('div')!
@@ -63,7 +64,7 @@ describe('PropertyInspector', () => {
   })
 
   it('fires updateTransform on position input change', () => {
-    useSceneStore.setState({ selectedObjectId: 'mesh-1', panelOpen: true })
+    useSceneStore.setState({ selectedObjectId: 'mesh-1', inspectorOpen: true })
     render(<PropertyInspector />)
 
     const positionLabel = screen.getByText('Position')
@@ -77,7 +78,7 @@ describe('PropertyInspector', () => {
   })
 
   it('fires updateTransform on rotation input change (degrees to radians)', () => {
-    useSceneStore.setState({ selectedObjectId: 'mesh-1', panelOpen: true })
+    useSceneStore.setState({ selectedObjectId: 'mesh-1', inspectorOpen: true })
     render(<PropertyInspector />)
 
     const rotationLabel = screen.getByText('Rotation (°)')
@@ -91,7 +92,7 @@ describe('PropertyInspector', () => {
   })
 
   it('fires updateTransform on scale input change', () => {
-    useSceneStore.setState({ selectedObjectId: 'mesh-1', panelOpen: true })
+    useSceneStore.setState({ selectedObjectId: 'mesh-1', inspectorOpen: true })
     render(<PropertyInspector />)
 
     const scaleLabel = screen.getByText('Scale')
@@ -105,7 +106,7 @@ describe('PropertyInspector', () => {
   })
 
   it('ignores NaN input values', () => {
-    useSceneStore.setState({ selectedObjectId: 'mesh-1', panelOpen: true })
+    useSceneStore.setState({ selectedObjectId: 'mesh-1', inspectorOpen: true })
     render(<PropertyInspector />)
 
     const positionLabel = screen.getByText('Position')
@@ -121,7 +122,7 @@ describe('PropertyInspector', () => {
   it('fires resetTransform on reset button click', () => {
     useSceneStore.setState({
       selectedObjectId: 'mesh-1',
-      panelOpen: true,
+      inspectorOpen: true,
       sceneObjects: [
         {
           ...mockObject,
@@ -141,12 +142,12 @@ describe('PropertyInspector', () => {
     expect(obj.transform).toEqual(obj.originalTransform)
   })
 
-  it('calls setPanelOpen(false) on close button', () => {
-    useSceneStore.setState({ selectedObjectId: 'mesh-1', panelOpen: true })
+  it('calls setInspectorOpen(false) on close button', () => {
+    useSceneStore.setState({ selectedObjectId: 'mesh-1', inspectorOpen: true })
     render(<PropertyInspector />)
 
     fireEvent.click(screen.getByText('✕'))
 
-    expect(useSceneStore.getState().panelOpen).toBe(false)
+    expect(useSceneStore.getState().inspectorOpen).toBe(false)
   })
 })

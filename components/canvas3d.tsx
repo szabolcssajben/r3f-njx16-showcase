@@ -1,6 +1,7 @@
 /**
  * Main R3F Canvas component with a studio environment, ground grid,
  * orbit controls, and editing features (selection highlight, transform gizmos).
+ * Renders both GLB models and spawned primitives.
  */
 
 'use client'
@@ -9,6 +10,7 @@ import { useState, useCallback } from 'react'
 import { Canvas } from '@react-three/fiber'
 import { Bounds, Environment, OrbitControls } from '@react-three/drei'
 import ModelRenderer from './modelRenderer'
+import PrimitiveRenderer from './primitiveRenderer'
 import SceneGizmo from './sceneGizmo'
 import type { Object3D } from 'three'
 
@@ -34,11 +36,12 @@ export default function Canvas3d({ modelUrl }: Canvas3dProps) {
       <ambientLight intensity={0.5} />
       <gridHelper args={[10, 10, '#444444', '#222222']} />
       {modelUrl && (
-        <Bounds fit clip observe margin={1.2}>
+        <Bounds fit margin={1.2}>
           <ModelRenderer url={modelUrl} onRootReady={handleRootReady} />
         </Bounds>
       )}
-      {modelUrl && rootObject && <SceneGizmo rootObject={rootObject} />}
+      <PrimitiveRenderer />
+      {rootObject && <SceneGizmo rootObject={rootObject} />}
       <OrbitControls makeDefault enableDamping />
     </Canvas>
   )

@@ -24,6 +24,7 @@ const objA: SceneObject = {
     rotation: [0, 0, 0],
     scale: [1, 1, 1],
   },
+  source: 'glb',
 }
 
 const objB: SceneObject = {
@@ -40,6 +41,7 @@ const objB: SceneObject = {
     rotation: [0, 0, 0],
     scale: [1, 1, 1],
   },
+  source: 'glb',
 }
 
 beforeEach(() => {

@@ -2,8 +2,8 @@
  * Home page — the main application layout.
  *
  * Composes the header toolbar, ModelUploader, Canvas3d with editing features
- * (selection, gizmos), TransformToolbar overlay, and PropertyInspector panel.
- * Wires model lifecycle events to clear the scene store on upload/remove.
+ * (selection, gizmos), TransformToolbar overlay, PropertyInspector panel,
+ * and AssetPanel for spawning primitives.
  */
 
 'use client'
@@ -15,12 +15,16 @@ import ModelUploader, {
 } from '@/components/modelUploader'
 import TransformToolbar from '@/components/transformToolbar'
 import PropertyInspector from '@/components/propertyInspector'
+import AssetPanel from '@/components/assetPanel'
 import { useModelStore } from '@/hooks/useModelStore'
 import { useSceneStore } from '@/store/useSceneStore'
 
 export default function Home() {
   const { currentModel, isLoading, upload, remove } = useModelStore()
   const clearScene = useSceneStore((s) => s.clearScene)
+  const assetPanelOpen = useSceneStore((s) => s.assetPanelOpen)
+  const setAssetPanelOpen = useSceneStore((s) => s.setAssetPanelOpen)
+  const hasObjects = useSceneStore((s) => s.sceneObjects.length > 0)
   const uploaderRef = useRef<ModelUploaderHandle>(null)
 
   const handleUpload = async (file: File) => {
@@ -54,6 +58,16 @@ export default function Home() {
             </button>
           )}
           <button
+            onClick={() => {
+              if (!assetPanelOpen) {
+                setAssetPanelOpen(true)
+              }
+            }}
+            className="rounded-md bg-zinc-800 px-3 py-1.5 text-xs font-medium text-zinc-300 transition-colors hover:bg-zinc-700"
+          >
+            + Add Asset
+          </button>
+          <button
             onClick={() => uploaderRef.current?.triggerFilePicker()}
             className="rounded-md bg-blue-600 px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-blue-500"
           >
@@ -71,7 +85,7 @@ export default function Home() {
             <Canvas3d modelUrl={currentModel?.blobUrl} />
           )}
         </ModelUploader>
-        {currentModel && !isLoading && (
+        {hasObjects && (
           <>
             <div className="pointer-events-none absolute bottom-4 left-1/2 -translate-x-1/2">
               <div className="pointer-events-auto">
@@ -81,6 +95,7 @@ export default function Home() {
             <PropertyInspector />
           </>
         )}
+        <AssetPanel />
       </div>
     </div>
   )

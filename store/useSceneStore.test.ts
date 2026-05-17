@@ -20,6 +20,7 @@ const mockSceneObject: SceneObject = {
     rotation: [0, 0, 0],
     scale: [1, 1, 1],
   },
+  source: 'glb',
 }
 
 beforeEach(() => {
@@ -27,7 +28,8 @@ beforeEach(() => {
     sceneObjects: [],
     selectedObjectId: null,
     transformMode: 'translate',
-    panelOpen: false,
+    assetPanelOpen: false,
+    inspectorOpen: false,
   })
 })
 
@@ -37,7 +39,8 @@ describe('useSceneStore', () => {
     expect(state.sceneObjects).toEqual([])
     expect(state.selectedObjectId).toBeNull()
     expect(state.transformMode).toBe('translate')
-    expect(state.panelOpen).toBe(false)
+    expect(state.assetPanelOpen).toBe(false)
+    expect(state.inspectorOpen).toBe(false)
   })
 
   it('setSceneObjects populates the scene', () => {
@@ -45,17 +48,90 @@ describe('useSceneStore', () => {
     expect(useSceneStore.getState().sceneObjects).toEqual([mockSceneObject])
   })
 
-  it('selectObject sets selection and opens panel', () => {
-    useSceneStore.getState().selectObject('mesh-1')
-    expect(useSceneStore.getState().selectedObjectId).toBe('mesh-1')
-    expect(useSceneStore.getState().panelOpen).toBe(true)
+  it('addSceneObject appends a primitive with generated id', () => {
+    const id = useSceneStore.getState().addSceneObject({
+      name: 'Box',
+      meshPath: '',
+      transform: {
+        position: [0, 0, 0],
+        rotation: [0, 0, 0],
+        scale: [1, 1, 1],
+      },
+      originalTransform: {
+        position: [0, 0, 0],
+        rotation: [0, 0, 0],
+        scale: [1, 1, 1],
+      },
+      source: 'primitive',
+      primitiveType: 'box',
+      color: '#ffcc99',
+    })
+    expect(id).toMatch(/^primitive-box-\d+$/)
+    expect(useSceneStore.getState().sceneObjects).toHaveLength(1)
+    expect(useSceneStore.getState().sceneObjects[0].name).toBe('Box')
   })
 
-  it('selectObject with null deselects without closing panel', () => {
+  it('addSceneObject preserves existing objects', () => {
+    useSceneStore.getState().setSceneObjects([mockSceneObject])
+    useSceneStore.getState().addSceneObject({
+      name: 'Sphere',
+      meshPath: '',
+      transform: {
+        position: [0, 0, 0],
+        rotation: [0, 0, 0],
+        scale: [1, 1, 1],
+      },
+      originalTransform: {
+        position: [0, 0, 0],
+        rotation: [0, 0, 0],
+        scale: [1, 1, 1],
+      },
+      source: 'primitive',
+      primitiveType: 'sphere',
+    })
+    expect(useSceneStore.getState().sceneObjects).toHaveLength(2)
+  })
+
+  it('removeSceneObject removes the object from the list', () => {
+    useSceneStore.getState().setSceneObjects([mockSceneObject])
+    useSceneStore.getState().removeSceneObject('mesh-1')
+    expect(useSceneStore.getState().sceneObjects).toEqual([])
+  })
+
+  it('removeSceneObject deselects if the removed object was selected', () => {
+    useSceneStore.getState().setSceneObjects([mockSceneObject])
+    useSceneStore.getState().selectObject('mesh-1')
+    expect(useSceneStore.getState().selectedObjectId).toBe('mesh-1')
+    useSceneStore.getState().removeSceneObject('mesh-1')
+    expect(useSceneStore.getState().selectedObjectId).toBeNull()
+  })
+
+  it('removeSceneObject does not deselect if a different object was selected', () => {
+    const second: SceneObject = {
+      ...mockSceneObject,
+      id: 'mesh-2',
+      meshPath: 'RootNode/Head',
+    }
+    useSceneStore.getState().setSceneObjects([mockSceneObject, second])
+    useSceneStore.getState().selectObject('mesh-2')
+    useSceneStore.getState().removeSceneObject('mesh-1')
+    expect(useSceneStore.getState().selectedObjectId).toBe('mesh-2')
+    expect(useSceneStore.getState().sceneObjects).toHaveLength(1)
+  })
+
+  it('selectObject sets selection and opens inspector', () => {
+    useSceneStore.getState().setSceneObjects([mockSceneObject])
+    useSceneStore.getState().selectObject('mesh-1')
+    expect(useSceneStore.getState().selectedObjectId).toBe('mesh-1')
+    expect(useSceneStore.getState().inspectorOpen).toBe(true)
+  })
+
+  it('selectObject with null deselects without closing inspector', () => {
+    useSceneStore.getState().setSceneObjects([mockSceneObject])
     useSceneStore.getState().selectObject('mesh-1')
     useSceneStore.getState().selectObject(null)
     expect(useSceneStore.getState().selectedObjectId).toBeNull()
-    expect(useSceneStore.getState().panelOpen).toBe(true)
+    expect(useSceneStore.getState().inspectorOpen).toBe(true)
   })
 
   it('updateTransform updates the specified object', () => {
@@ -91,19 +167,18 @@ describe('useSceneStore', () => {
     expect(useSceneStore.getState().transformMode).toBe('scale')
   })
 
-  it('togglePanel toggles visibility', () => {
-    expect(useSceneStore.getState().panelOpen).toBe(false)
-    useSceneStore.getState().togglePanel()
-    expect(useSceneStore.getState().panelOpen).toBe(true)
-    useSceneStore.getState().togglePanel()
-    expect(useSceneStore.getState().panelOpen).toBe(false)
+  it('setAssetPanelOpen controls asset panel visibility', () => {
+    useSceneStore.getState().setAssetPanelOpen(true)
+    expect(useSceneStore.getState().assetPanelOpen).toBe(true)
+    useSceneStore.getState().setAssetPanelOpen(false)
+    expect(useSceneStore.getState().assetPanelOpen).toBe(false)
   })
 
-  it('setPanelOpen sets explicit visibility', () => {
-    useSceneStore.getState().setPanelOpen(true)
-    expect(useSceneStore.getState().panelOpen).toBe(true)
-    useSceneStore.getState().setPanelOpen(false)
-    expect(useSceneStore.getState().panelOpen).toBe(false)
+  it('setInspectorOpen controls inspector visibility', () => {
+    useSceneStore.getState().setInspectorOpen(true)
+    expect(useSceneStore.getState().inspectorOpen).toBe(true)
+    useSceneStore.getState().setInspectorOpen(false)
+    expect(useSceneStore.getState().inspectorOpen).toBe(false)
   })
 
   it('resetTransform reverts to original values', () => {
@@ -125,11 +200,13 @@ describe('useSceneStore', () => {
     useSceneStore.getState().setSceneObjects([mockSceneObject])
     useSceneStore.getState().selectObject('mesh-1')
     useSceneStore.getState().setTransformMode('rotate')
+    useSceneStore.getState().setAssetPanelOpen(true)
     useSceneStore.getState().clearScene()
     const state = useSceneStore.getState()
     expect(state.sceneObjects).toEqual([])
     expect(state.selectedObjectId).toBeNull()
     expect(state.transformMode).toBe('rotate')
-    expect(state.panelOpen).toBe(false)
+    expect(state.assetPanelOpen).toBe(false)
+    expect(state.inspectorOpen).toBe(false)
   })
 })

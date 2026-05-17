@@ -2,12 +2,41 @@
  * Draggable floating panel component.
  *
  * Renders a translucent dark panel that the user can drag by its header.
- * Constrains position to the viewport to prevent it from going off-screen.
+ * Supports anchor-based positioning (computed once from viewport on first open)
+ * and constrains position to the viewport to prevent going off-screen.
  */
 
 'use client'
 
 import { useState, useRef, useCallback, useEffect } from 'react'
+
+export type PanelAnchor =
+  | 'top-left'
+  | 'top-right'
+  | 'bottom-left'
+  | 'bottom-right'
+
+const PADDING = 16
+
+function anchorToPosition(
+  anchor: PanelAnchor,
+  panelWidth: number,
+  panelHeight: number,
+): { x: number; y: number } {
+  const vw = window.innerWidth
+  const vh = window.innerHeight
+
+  switch (anchor) {
+    case 'top-left':
+      return { x: PADDING, y: PADDING }
+    case 'top-right':
+      return { x: vw - panelWidth - PADDING, y: PADDING }
+    case 'bottom-left':
+      return { x: PADDING, y: vh - panelHeight - PADDING }
+    case 'bottom-right':
+      return { x: vw - panelWidth - PADDING, y: vh - panelHeight - PADDING }
+  }
+}
 
 interface FloatingPanelProps {
   title: string
@@ -15,6 +44,7 @@ interface FloatingPanelProps {
   open: boolean
   onClose: () => void
   defaultPosition?: { x: number; y: number }
+  anchor?: PanelAnchor
 }
 
 export default function FloatingPanel({
@@ -22,12 +52,16 @@ export default function FloatingPanel({
   children,
   open,
   onClose,
-  defaultPosition = { x: 16, y: 16 },
+  defaultPosition,
+  anchor,
 }: FloatingPanelProps) {
-  const [position, setPosition] = useState(defaultPosition)
+  const [position, setPosition] = useState(
+    defaultPosition ?? { x: PADDING, y: PADDING },
+  )
   const [dragging, setDragging] = useState(false)
   const dragOffset = useRef({ x: 0, y: 0 })
   const panelRef = useRef<HTMLDivElement>(null)
+  const anchored = useRef(false)
 
   const handlePointerDown = useCallback(
     (e: React.PointerEvent) => {
@@ -60,13 +94,21 @@ export default function FloatingPanel({
   useEffect(() => {
     if (!panelRef.current) return
     const rect = panelRef.current.getBoundingClientRect()
+
+    if (anchor && !anchored.current) {
+      anchored.current = true
+      const pos = anchorToPosition(anchor, rect.width, rect.height)
+      setPosition(pos)
+      return
+    }
+
     const maxX = window.innerWidth - rect.width
     const maxY = window.innerHeight - rect.height
     setPosition((prev) => ({
       x: Math.min(prev.x, maxX),
       y: Math.min(prev.y, maxY),
     }))
-  }, [open])
+  }, [open, anchor])
 
   if (!open) return null
 
