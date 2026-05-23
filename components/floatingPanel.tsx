@@ -115,19 +115,21 @@ export default function FloatingPanel({
   return (
     <div
       ref={panelRef}
-      className="fixed z-50 w-72 rounded-lg border border-white/10 bg-zinc-900/95 shadow-xl backdrop-blur-sm"
+      className="fixed z-50 w-72 rounded-lg border border-zinc-200 bg-white/95 shadow-xl backdrop-blur-sm dark:border-white/10 dark:bg-zinc-900/95"
       style={{ left: position.x, top: position.y }}
     >
       <div
-        className="flex cursor-grab items-center justify-between rounded-t-lg border-b border-white/10 px-3 py-2 active:cursor-grabbing"
+        className="flex cursor-grab items-center justify-between rounded-t-lg border-b border-zinc-200 px-3 py-2 active:cursor-grabbing dark:border-white/10"
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
       >
-        <span className="text-xs font-medium text-zinc-300">{title}</span>
+        <span className="text-xs font-medium text-zinc-700 dark:text-zinc-300">
+          {title}
+        </span>
         <button
           onClick={onClose}
-          className="rounded px-1 text-zinc-500 transition-colors hover:bg-zinc-800 hover:text-zinc-300"
+          className="rounded px-1 text-zinc-400 transition-colors hover:bg-zinc-100 hover:text-zinc-600 dark:text-zinc-500 dark:hover:bg-zinc-800 dark:hover:text-zinc-300"
         >
           ✕
         </button>

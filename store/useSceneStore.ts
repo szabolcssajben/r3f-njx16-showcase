@@ -3,13 +3,25 @@
  *
  * Tracks discovered meshes from the loaded GLB, spawned primitives,
  * the currently selected object, the active transform gizmo mode,
- * and floating panel visibility (independent per panel).
+ * floating panel visibility, and lighting/environment configuration.
  */
 
 'use client'
 
 import { create } from 'zustand'
-import type { TransformMode, Transform3d, SceneObject } from '@/types/scene'
+import type {
+  TransformMode,
+  Transform3d,
+  SceneObject,
+  LightConfig,
+  EnvironmentConfig,
+  EnvironmentPreset,
+} from '@/types/scene'
+import {
+  DEFAULT_DIRECTIONAL_LIGHT,
+  DEFAULT_POINT_LIGHT,
+  DEFAULT_ENVIRONMENT,
+} from '@/types/scene'
 
 let primitiveCounter = 0
 
@@ -19,15 +31,25 @@ interface SceneState {
   transformMode: TransformMode
   assetPanelOpen: boolean
   inspectorOpen: boolean
+  lightingPanelOpen: boolean
+  environment: EnvironmentConfig
+  directionalLight: LightConfig
+  pointLight: LightConfig
 
   setSceneObjects: (objects: SceneObject[]) => void
   addSceneObject: (obj: Omit<SceneObject, 'id'>) => string
   removeSceneObject: (id: string) => void
   selectObject: (id: string | null) => void
-  updateTransform: (id: string, transform: Partial<Transform3d>) => void
+  updateTransform: (id: string, partial: Partial<Transform3d>) => void
   setTransformMode: (mode: TransformMode) => void
   setAssetPanelOpen: (open: boolean) => void
   setInspectorOpen: (open: boolean) => void
+  setLightingPanelOpen: (open: boolean) => void
+  setEnvironmentPreset: (preset: EnvironmentPreset) => void
+  setCustomHdr: (id: string | null, url: string | null) => void
+  updateDirectionalLight: (partial: Partial<LightConfig>) => void
+  updatePointLight: (partial: Partial<LightConfig>) => void
+  resetLighting: () => void
   resetTransform: (id: string) => void
   clearScene: () => void
 }
@@ -38,6 +60,10 @@ export const useSceneStore = create<SceneState>((set, get) => ({
   transformMode: 'translate',
   assetPanelOpen: false,
   inspectorOpen: false,
+  lightingPanelOpen: false,
+  environment: { ...DEFAULT_ENVIRONMENT },
+  directionalLight: { ...DEFAULT_DIRECTIONAL_LIGHT },
+  pointLight: { ...DEFAULT_POINT_LIGHT },
 
   setSceneObjects: (objects) => set({ sceneObjects: objects }),
 
@@ -78,6 +104,35 @@ export const useSceneStore = create<SceneState>((set, get) => ({
   setAssetPanelOpen: (open) => set({ assetPanelOpen: open }),
 
   setInspectorOpen: (open) => set({ inspectorOpen: open }),
+
+  setLightingPanelOpen: (open) => set({ lightingPanelOpen: open }),
+
+  setEnvironmentPreset: (preset) =>
+    set({
+      environment: { preset, customHdrId: null, customHdrUrl: null },
+    }),
+
+  setCustomHdr: (id, url) =>
+    set((state) => ({
+      environment: { ...state.environment, customHdrId: id, customHdrUrl: url },
+    })),
+
+  updateDirectionalLight: (partial) =>
+    set((state) => ({
+      directionalLight: { ...state.directionalLight, ...partial },
+    })),
+
+  updatePointLight: (partial) =>
+    set((state) => ({
+      pointLight: { ...state.pointLight, ...partial },
+    })),
+
+  resetLighting: () =>
+    set({
+      environment: { ...DEFAULT_ENVIRONMENT },
+      directionalLight: { ...DEFAULT_DIRECTIONAL_LIGHT },
+      pointLight: { ...DEFAULT_POINT_LIGHT },
+    }),
 
   resetTransform: (id) => {
     const obj = get().sceneObjects.find((o) => o.id === id)

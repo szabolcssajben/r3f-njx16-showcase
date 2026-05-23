@@ -40,20 +40,22 @@ function Vec3Input({ label, value, onChange, step = 0.1 }: Vec3InputProps) {
 
   return (
     <div className="mb-2">
-      <label className="mb-1 block text-[10px] font-medium tracking-wide text-zinc-500 uppercase">
+      <label className="mb-1 block text-[10px] font-medium tracking-wide text-zinc-500 uppercase dark:text-zinc-500">
         {label}
       </label>
       <div className="flex gap-1">
         {(['X', 'Y', 'Z'] as const).map((axis, i) => (
           <div key={axis} className="flex-1">
             <div className="flex items-center gap-0.5">
-              <span className="w-3 text-[10px] text-zinc-500">{axis}</span>
+              <span className="w-3 text-[10px] text-zinc-400 dark:text-zinc-500">
+                {axis}
+              </span>
               <input
                 type="number"
                 step={step}
                 value={parseFloat(value[i].toFixed(3))}
                 onChange={(e) => handleChange(i, e.target.value)}
-                className="w-full rounded border border-white/10 bg-zinc-800 px-1.5 py-1 text-xs text-zinc-200 outline-none focus:border-blue-500"
+                className="w-full rounded border border-zinc-200 bg-zinc-50 px-1.5 py-1 text-xs text-zinc-800 outline-none focus:border-blue-500 dark:border-white/10 dark:bg-zinc-800 dark:text-zinc-200"
               />
             </div>
           </div>
@@ -128,7 +130,7 @@ export default function PropertyInspector() {
         onClose={() => setInspectorOpen(false)}
         anchor="top-right"
       >
-        <p className="py-2 text-center text-xs text-zinc-500">
+        <p className="py-2 text-center text-xs text-zinc-400 dark:text-zinc-500">
           Select an object in the scene
         </p>
       </FloatingPanel>
@@ -161,7 +163,7 @@ export default function PropertyInspector() {
       />
       <button
         onClick={handleReset}
-        className="mt-1 w-full rounded-md border border-white/10 py-1 text-xs text-zinc-400 transition-colors hover:bg-zinc-800 hover:text-zinc-200"
+        className="mt-1 w-full rounded-md border border-zinc-200 py-1 text-xs text-zinc-500 transition-colors hover:bg-zinc-100 hover:text-zinc-700 dark:border-white/10 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
       >
         Reset Transform
       </button>

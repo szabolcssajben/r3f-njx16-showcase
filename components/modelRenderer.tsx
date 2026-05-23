@@ -15,6 +15,7 @@ import { useGLTF } from '@react-three/drei'
 import { useFrame } from '@react-three/fiber'
 import type { ThreeEvent } from '@react-three/fiber'
 import { useSceneStore } from '@/store/useSceneStore'
+import { Box3 } from 'three'
 import type { Object3D, Mesh } from 'three'
 import type { SceneObject } from '@/types/scene'
 
@@ -75,6 +76,7 @@ export default function ModelRenderer({
   const groupRef = useRef<Object3D>(null)
   const registered = useRef(false)
   const discoveredMeshPaths = useRef<Set<string>>(new Set())
+  const yOffApplied = useRef(false)
 
   const setSceneObjects = useSceneStore((s) => s.setSceneObjects)
   const selectObject = useSceneStore((s) => s.selectObject)
@@ -119,6 +121,15 @@ export default function ModelRenderer({
   }, [scene, setSceneObjects, onRootReady])
 
   useFrame(() => {
+    if (!yOffApplied.current && groupRef.current) {
+      const box = new Box3().setFromObject(scene)
+      const minY = box.min.y
+      if (minY !== 0 && isFinite(minY)) {
+        groupRef.current.position.y = -minY
+      }
+      yOffApplied.current = true
+    }
+
     if (gizmoDragging) return
     const activeIds = new Set(sceneObjects.map((o) => o.id))
     for (const meshPath of discoveredMeshPaths.current) {
@@ -157,6 +168,7 @@ export default function ModelRenderer({
   return (
     <group
       ref={groupRef}
+      position={[0, 0, 0]}
       onClick={handleClick}
       onPointerMissed={handlePointerMissed}
     >

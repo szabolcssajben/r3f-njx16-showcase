@@ -150,7 +150,7 @@ export default function AssetPanel() {
           <button
             key={type}
             onClick={() => handleSpawn(type)}
-            className="flex flex-col items-center gap-1 rounded-md border border-white/10 px-2 py-2 text-zinc-400 transition-colors hover:border-white/20 hover:bg-zinc-800 hover:text-zinc-200"
+            className="flex flex-col items-center gap-1 rounded-md border border-zinc-200 px-2 py-2 text-zinc-500 transition-colors hover:border-zinc-300 hover:bg-zinc-100 hover:text-zinc-700 dark:border-white/10 dark:text-zinc-400 dark:hover:border-white/20 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
           >
             {icon}
             <span className="text-[10px]">{label}</span>

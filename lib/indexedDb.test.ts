@@ -47,7 +47,7 @@ describe('saveModel', () => {
 
     await saveModel(id, name, data)
 
-    expect(openDB).toHaveBeenCalledWith('r3f-showcase', 1, expect.any(Object))
+    expect(openDB).toHaveBeenCalledWith('r3f-showcase', 2, expect.any(Object))
     expect(mockPut).toHaveBeenCalledWith(
       'models',
       expect.objectContaining({ id, name, data }),

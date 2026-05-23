@@ -19,7 +19,7 @@ export default function TransformToolbar() {
   const setTransformMode = useSceneStore((s) => s.setTransformMode)
 
   return (
-    <div className="flex items-center gap-1 rounded-lg border border-white/10 bg-zinc-900/90 p-1 backdrop-blur-sm">
+    <div className="flex items-center gap-1 rounded-lg border border-zinc-200 bg-white/90 p-1 backdrop-blur-sm dark:border-white/10 dark:bg-zinc-900/90">
       {modes.map(({ mode, label, icon }) => (
         <button
           key={mode}
@@ -28,7 +28,7 @@ export default function TransformToolbar() {
           className={`rounded-md px-3 py-1.5 text-sm transition-colors ${
             transformMode === mode
               ? 'bg-blue-600 text-white'
-              : 'text-zinc-400 hover:bg-zinc-800 hover:text-zinc-200'
+              : 'text-zinc-500 hover:bg-zinc-100 hover:text-zinc-700 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-200'
           }`}
         >
           <span className="text-base">{icon}</span>
